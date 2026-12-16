@@ -1,0 +1,44 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "make: release",
+      "type": "shell",
+      "command": "make",
+      "args": ["release"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "make: debug",
+      "type": "shell",
+      "command": "make",
+      "args": ["debug"],
+      "group": "build",
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "make: test",
+      "type": "shell",
+      "command": "make",
+      "args": ["test"],
+      "group": "build",
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "make: test-debug",
+      "type": "shell",
+      "command": "make",
+      "args": ["test-debug"],
+      "group": "build",
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "make: clean",
+      "type": "shell",
+      "command": "make",
+      "args": ["clean"],
+      "problemMatcher": "$gcc"
+    }
+  ]
+}
