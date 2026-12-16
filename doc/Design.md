@@ -1,0 +1,56 @@
+
+# Assignment
+Design and implement a small C++ application that receives simulated market data updates from multiple independent sources, maintains the latest valid quote for each source and instrument, and provides an aggregated view for downstream consumers. No prior financial market knowledge is required.
+Each update must contain a source identifier, instrument identifier, bid price, offer price and timestamp. The best bid is the highest valid bid across sources; the best offer is the lowest valid offer across sources for the same instrument.
+
+## Core requirements
+- Support multiple simulated sources and instruments, with updates arriving concurrently.
+- Maintain the latest valid quote for each source and instrument and calculate the best bid and best offer for each instrument.
+- Provide a mechanism for consumers to access the aggregated view.
+- Apply basic input validation and document the rules and assumptions used.
+- Ensure thread safety, appropriate resource management and clean application shutdown.
+- Provide automated tests covering core functionality and relevant edge cases.
+## Scope boundaries
+Sources may be simulated within the application. External network connectivity, databases, graphical interfaces and production deployment infrastructure are not required. Use synthetic data only.
+
+# High Level Design
+## Data feeds
+- Use text files as the source of the data sources - one file per data source. The name of the file defines the source ID. All data feed files to reside in the same directory.
+  - Need to generate these, perhaps a short helper app?
+- The precise format of the text files is TBD but must include some sort of timestamp, instrument symbol ID, bid and offer prices.
+- Each data feed transmits messages into the application at the rate defined in the data file i.e. following the intervals of the timestamps.
+- blank lines, quote messages that are invalid or are malformed will be ignored.
+- Out-of-order quotes (as determined by timestamp, for example a quote with t=50 arrives after a quote with t=55) will be ignored - assume something went wrong with "transmission" - it's the most recent one we care about.
+- when a data file has been completely process to the end the feed is closed. It is not expected to monitor the file and process new quotes as they appear.
+- Each data source is served by a thread that propagates price quotes into the application.
+Either:
+  1. producer/consumer - data threads normalise quotes onto a queue, and a separate thread consumes the queue and makes updates to the cache.
+  2. direct access - data threads normalise quotes and update the cache directly.
+
+(1) means that only one thread will ever be updating the cache at once = less contention, but there is a queue in the way which means there may be some lag in updating quotes, especially if one data feed is particularly busy and adds a lot of items ot the queue, it might delay a quote from another less chatty feed (perhaps for an instrument that isn't updated very often).
+(2) means that multiple threads are updating the cache at once, which may mean more contention on the cache but quotes are updated more quickly. Would likely need more fine-grained/elaborate locking here as compared to (1).
+
+## Quotes Cache
+- Maintain an internal cache/database of received price quotes, indexed by instrument symbol.
+- Given an instrument symbol, add a newly received quote, which will either create a new quote or update an existing one.
+- Given an instrument symbol, return all the associated quotes.
+- The calcuation of the 'best quote' for a given instrument will be done upon request, there's no need to calculate with each quote update for instruments the user may never interrogate.
+
+## CLI
+* The main application thread will provide a CLI offering a handful of commands such as:
+  - start - start consuming data
+  - stop - stop/pause consumption
+  - query <symbol> - retrieve the quote info associated with the given instrument by interrogating the cache
+  - help, quit
+
+## Other
+* Basic logging to be included from the beginning:
+  - can be tailed during a long test run, and reviewed when a test run finishes.
+  - it's often difficult to retrofit decent logging
+
+## To be decided
+* Data feed file format
+* Architecture - producer/consumer vs direct-access
+* A third-party library with which to implement CLI commands
+* A third-party library to support basic logging to file.
+
