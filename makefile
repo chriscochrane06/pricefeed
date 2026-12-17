@@ -4,10 +4,12 @@ CXXFLAGS_COMMON ?= -std=c++17 -Wall -Wextra
 # Adjust names and source files as your project grows
 BIN_DIR     ?= bin
 APP_NAME    ?= pricefeed
-SHARED_SRCS ?= 
+SHARED_SRCS ?= src/Cli.cpp \
+			   src/Logger.cpp
 APP_SRCS    ?= src/main.cpp \
-               $(SHARED_SRCS)
+			   $(SHARED_SRCS)
 TEST_SRCS   ?= test/test_main.cpp \
+			   test/test_Cli.cpp \
                $(SHARED_SRCS)
 BUILD_DIR   ?= build
 
