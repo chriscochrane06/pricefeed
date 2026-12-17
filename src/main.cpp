@@ -1,6 +1,7 @@
 #include <iostream>
 #include "Logger.hpp"
 #include "Cli.hpp"
+#include "PriceFeedScanner.hpp"
 
 int main(int argc, const char * argv[]) {
     
@@ -10,8 +11,18 @@ int main(int argc, const char * argv[]) {
         return EXIT_FAILURE;
     }
 
+    // scan for price feed files in the "feeds" directory
+    PriceFeedScanner scanner;
+    auto feeds = scanner.scan("feeds");
+    if (feeds.empty()) {
+        Logger::instance().log("WARN: No price feeds found in 'feeds' directory.");
+    } else {
+        Logger::instance().log("INFO: Found " + std::to_string(feeds.size()) + " price feeds.");
+    }
+
     // run the CLI - returns when the user quits
     Cli cli;
+    cli.specify_feeds(std::move(feeds));
     cli.run(std::cin, std::cout);
 
     // shutdown everything cleanly

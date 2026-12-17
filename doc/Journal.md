@@ -8,7 +8,12 @@ Would have preferred GoogleTest/Mock but from what I read there are issues build
 Roughed out a high level design in Design.md and there were a few TBDs/undecideds.
 Discussed this with Gemini - basic approach seems sound. Some questions raised and addressed, and the TBDs were resolved. The conversation veered a little bit into technical details some of which is useful.
 See the document gemini/Price Feed HLD Review.pdf
+[time spent ~1 hour]
 
 ### Thu 17 Dec 2026
 Sketched out a task list to get the core requirements done - see Tasks.md.
-Used Gemini to generate the basic loggr and Cli-handling classes - didn;t want to break too mucy sweat over these tasks. See gemini/Logging and CLI Design.pdf.
+Used Gemini to generate the basic loggr and Cli-handling classes - See gemini/Logging and CLI Design.pdf.
+Used Gemini to generate the code for the feed processor (recognising, connecting to and parsing feed files) with a stub class for the quote cache. This was done in two distinct steps so I could keep control of what was being done and perform tests/validate code.
+See gemini/Feed setup 1 and 2 Implementation.pdf.
+
+[time spent ~4 hours]

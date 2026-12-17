@@ -1,10 +1,34 @@
 #include "Cli.hpp"
 
+#include "Logger.hpp"
+
 #include <algorithm>
 #include <cctype>
 #include <istream>
+#include <memory>
 #include <ostream>
 #include <sstream>
+#include <utility>
+
+Cli::~Cli() {
+    shutdown_.store(true, std::memory_order_release);
+    pauseCv_.notify_all();
+    joinWorkers();
+}
+
+void Cli::specify_feeds(std::vector<PriceFeed> feeds) {
+    pendingFeeds_ = std::move(feeds);
+}
+
+void Cli::joinWorkers() {
+    for (auto& worker : workers_) {
+        if (worker.joinable()) {
+            worker.join();
+        }
+    }
+    workers_.clear();
+    processors_.clear();
+}
 
 std::string Cli::trim(std::string_view input) {
     const auto is_space = [](unsigned char ch) {
@@ -32,10 +56,12 @@ int Cli::run(std::istream& in, std::ostream& out) {
     std::string line;
 
     while (true) {
-        out << '>' << std::flush;
+        out << '> ' << std::flush;
 
         if (!std::getline(in, line)) {
             // EOF (e.g., Ctrl+D) behaves identically to `quit`.
+            shutdown_.store(true, std::memory_order_release);
+            pauseCv_.notify_all();
             break;
         }
 
@@ -49,6 +75,7 @@ int Cli::run(std::istream& in, std::ostream& out) {
         }
     }
 
+    joinWorkers();
     return 0;
 }
 
@@ -98,23 +125,73 @@ Cli::Action Cli::handle_help(const std::string& rest, std::ostream& out) const {
     return Action::Continue;
 }
 
-Cli::Action Cli::handle_start(const std::string& rest, std::ostream& out) const {
+Cli::Action Cli::handle_start(const std::string& rest, std::ostream& out) {
     if (!rest.empty()) {
         out << "Usage: start\n";
         return Action::Continue;
     }
 
-    out << "Not yet implemented\n";
+    if (started_) {
+        if (paused_.load(std::memory_order_acquire)) {
+            {
+                std::lock_guard<std::mutex> lock(pauseMutex_);
+                paused_.store(false, std::memory_order_release);
+            }
+            pauseCv_.notify_all();
+            Logger::instance().log("INFO: Resumed price feed consumption");
+            out << "Resumed feed consumption\n";
+        } else {
+            out << "Feed consumption is already running\n";
+        }
+        return Action::Continue;
+    }
+
+    if (pendingFeeds_.empty()) {
+        out << "No feeds available to start\n";
+        return Action::Continue;
+    }
+
+    paused_.store(false, std::memory_order_release);
+    shutdown_.store(false, std::memory_order_release);
+    started_ = true;
+
+    workers_.reserve(pendingFeeds_.size());
+    processors_.reserve(pendingFeeds_.size());
+
+    for (auto& feed : pendingFeeds_) {
+        auto feedPtr = std::make_unique<PriceFeed>(std::move(feed));
+        auto processor = std::make_unique<PriceFeedProcessor>(
+            std::move(feedPtr), cache_, paused_, pauseMutex_, pauseCv_, shutdown_);
+        PriceFeedProcessor& procRef = *processor;
+        processors_.push_back(std::move(processor));
+        workers_.emplace_back(std::ref(procRef));
+    }
+    pendingFeeds_.clear();
+
+    Logger::instance().log("INFO: Started price feed worker threads");
+    out << "Started feed consumption\n";
     return Action::Continue;
 }
 
-Cli::Action Cli::handle_stop(const std::string& rest, std::ostream& out) const {
+Cli::Action Cli::handle_stop(const std::string& rest, std::ostream& out) {
     if (!rest.empty()) {
         out << "Usage: stop\n";
         return Action::Continue;
     }
 
-    out << "Not yet implemented\n";
+    if (!started_) {
+        out << "Feed consumption has not been started\n";
+        return Action::Continue;
+    }
+
+    {
+        std::lock_guard<std::mutex> lock(pauseMutex_);
+        paused_.store(true, std::memory_order_release);
+    }
+    pauseCv_.notify_all();
+
+    Logger::instance().log("INFO: Paused price feed consumption");
+    out << "Paused feed consumption\n";
     return Action::Continue;
 }
 
@@ -132,11 +209,13 @@ Cli::Action Cli::handle_query(const std::string& rest, std::ostream& out) const 
     return Action::Continue;
 }
 
-Cli::Action Cli::handle_quit(const std::string& rest, std::ostream& out) const {
+Cli::Action Cli::handle_quit(const std::string& rest, std::ostream& out) {
     if (!rest.empty()) {
         out << "Usage: quit\n";
         return Action::Continue;
     }
 
+    shutdown_.store(true, std::memory_order_release);
+    pauseCv_.notify_all();
     return Action::Quit;
 }

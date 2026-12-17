@@ -5,11 +5,18 @@ CXXFLAGS_COMMON ?= -std=c++17 -Wall -Wextra
 BIN_DIR     ?= bin
 APP_NAME    ?= pricefeed
 SHARED_SRCS ?= src/Cli.cpp \
-			   src/Logger.cpp
+			   src/Logger.cpp \
+			   src/PriceFeed.cpp \
+			   src/PriceFeedProcessor.cpp \
+			   src/PriceFeedScanner.cpp \
+			   src/Quote.cpp \
+			   src/QuoteCache.cpp
 APP_SRCS    ?= src/main.cpp \
 			   $(SHARED_SRCS)
 TEST_SRCS   ?= test/test_main.cpp \
 			   test/test_Cli.cpp \
+			   test/test_PriceFeedProcessor.cpp \
+			   test/test_PriceFeedScanner.cpp \
                $(SHARED_SRCS)
 BUILD_DIR   ?= build
 
