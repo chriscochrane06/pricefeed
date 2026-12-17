@@ -17,9 +17,13 @@ Sources may be simulated within the application. External network connectivity, 
 ## Data feeds
 - Use text files as the source of the data sources - one file per data source. The name of the file defines the source ID. All data feed files to reside in the same directory.
   - Need to generate these, perhaps a short helper app?
-- The precise format of the text files is TBD but must include some sort of timestamp, instrument symbol ID, bid and offer prices.
+- The text files will provide one quote per line, with each quote consisting of:
+  - instrument symbol ID as a text string
+  - Bid and offer prices formatted as positive decimal numbers to 4 decimal places.
+  - Timestamp will be an integer specifying a time offset from the start of the feed, expressed in milliseconds.
+    - The first timestamp is not necessarily 0; it specifies the offset from the time at which the application starts consumption of the feed.
+- blank lines, quote messages that are invalid or are malformed (i.e. do not adhere to the above rules) will be ignored and will not affect already-cached quote data.
 - Each data feed transmits messages into the application at the rate defined in the data file i.e. following the intervals of the timestamps.
-- blank lines, quote messages that are invalid or are malformed will be ignored and will not affect already-cached quote data.
 - Assume that all quotes in the data feed occur in-order; there is no need to detect/handle out-of-sequence quotes, quotes present in the data files will be processed in the order they occur.
 - when a data file has been completely process to the end the feed is closed. It is not expected to monitor the file and process new quotes as they appear.
 - stopping a feed and then resuming it continues processing from the next message, there is no need to skip over messages for the duration for which the feed was stopped.
@@ -48,10 +52,4 @@ Either:
 * Basic logging to be included from the beginning:
   - can be tailed during a long test run, and reviewed when a test run finishes.
   - it's often difficult to retrofit decent logging
-
-## To be decided
-* Data feed file format
-* Architecture - producer/consumer vs direct-access
-* A third-party library with which to implement CLI commands, or implement something simple within the app.
-* A third-party library to support basic logging to file, or implement something simple within the app.
 
