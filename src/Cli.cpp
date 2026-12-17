@@ -32,7 +32,7 @@ int Cli::run(std::istream& in, std::ostream& out) {
     std::string line;
 
     while (true) {
-        out << "> " << std::flush;
+        out << '>' << std::flush;
 
         if (!std::getline(in, line)) {
             // EOF (e.g., Ctrl+D) behaves identically to `quit`.
@@ -66,6 +66,15 @@ Cli::Action Cli::handle_line(std::string_view line, std::ostream& out) {
     if (command == "help") {
         return handle_help(rest, out);
     }
+    if (command == "start") {
+        return handle_start(rest, out);
+    }
+    if (command == "stop") {
+        return handle_stop(rest, out);
+    }
+    if (command == "query") {
+        return handle_query(rest, out);
+    }
     if (command == "quit") {
         return handle_quit(rest, out);
     }
@@ -81,8 +90,45 @@ Cli::Action Cli::handle_help(const std::string& rest, std::ostream& out) const {
     }
 
     out << "Available commands:\n"
-        << "  help  - Display this help message\n"
-        << "  quit  - Exit the application\n";
+        << "  help            - Display this help message\n"
+        << "  start           - Start consuming market data\n"
+        << "  stop            - Stop/pause consuming market data\n"
+        << "  query <symbol>  - Display quote info for the given instrument\n"
+        << "  quit            - Exit the application\n";
+    return Action::Continue;
+}
+
+Cli::Action Cli::handle_start(const std::string& rest, std::ostream& out) const {
+    if (!rest.empty()) {
+        out << "Usage: start\n";
+        return Action::Continue;
+    }
+
+    out << "Not yet implemented\n";
+    return Action::Continue;
+}
+
+Cli::Action Cli::handle_stop(const std::string& rest, std::ostream& out) const {
+    if (!rest.empty()) {
+        out << "Usage: stop\n";
+        return Action::Continue;
+    }
+
+    out << "Not yet implemented\n";
+    return Action::Continue;
+}
+
+Cli::Action Cli::handle_query(const std::string& rest, std::ostream& out) const {
+    std::istringstream iss{rest};
+    std::string symbol;
+    std::string extra;
+
+    if (!(iss >> symbol) || (iss >> extra)) {
+        out << "Usage: query <symbol>\n";
+        return Action::Continue;
+    }
+
+    out << "Not yet implemented\n";
     return Action::Continue;
 }
 

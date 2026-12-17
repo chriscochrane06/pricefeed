@@ -25,5 +25,8 @@ private:
 
     Action handle_line(std::string_view line, std::ostream& out);
     Action handle_help(const std::string& rest, std::ostream& out) const;
+    Action handle_start(const std::string& rest, std::ostream& out) const;
+    Action handle_stop(const std::string& rest, std::ostream& out) const;
+    Action handle_query(const std::string& rest, std::ostream& out) const;
     Action handle_quit(const std::string& rest, std::ostream& out) const;
 };
