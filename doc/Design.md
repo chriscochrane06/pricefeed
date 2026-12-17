@@ -19,9 +19,10 @@ Sources may be simulated within the application. External network connectivity, 
   - Need to generate these, perhaps a short helper app?
 - The precise format of the text files is TBD but must include some sort of timestamp, instrument symbol ID, bid and offer prices.
 - Each data feed transmits messages into the application at the rate defined in the data file i.e. following the intervals of the timestamps.
-- blank lines, quote messages that are invalid or are malformed will be ignored.
-- Out-of-order quotes (as determined by timestamp, for example a quote with t=50 arrives after a quote with t=55) will be ignored - assume something went wrong with "transmission" - it's the most recent one we care about.
+- blank lines, quote messages that are invalid or are malformed will be ignored and will not affect already-cached quote data.
+- Assume that all quotes in the data feed occur in-order; there is no need to detect/handle out-of-sequence quotes, quotes present in the data files will be processed in the order they occur.
 - when a data file has been completely process to the end the feed is closed. It is not expected to monitor the file and process new quotes as they appear.
+- stopping a feed and then resuming it continues processing from the next message, there is no need to skip over messages for the duration for which the feed was stopped.
 - Each data source is served by a thread that propagates price quotes into the application.
 Either:
   1. producer/consumer - data threads normalise quotes onto a queue, and a separate thread consumes the queue and makes updates to the cache.
@@ -51,6 +52,6 @@ Either:
 ## To be decided
 * Data feed file format
 * Architecture - producer/consumer vs direct-access
-* A third-party library with which to implement CLI commands
-* A third-party library to support basic logging to file.
+* A third-party library with which to implement CLI commands, or implement something simple within the app.
+* A third-party library to support basic logging to file, or implement something simple within the app.
 
