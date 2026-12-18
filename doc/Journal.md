@@ -20,4 +20,12 @@ Used Gemini to design and implement the code for the internal quote cache, inclu
 Need to generate a nice set of data feed files, containing some decent volume.
 
 [time spent ~5 hours]
+
+### Fri 18 Dec 2026
+Generated some larger data feed files and ran them concurrently, looking for stress.
+Monitored the application memory on a long run - appeared be stable.
+Implemented the query command.
+Updated the design doc and Gemini conversations - getting images added was a headache.
+
+[time spent ~2 hours]
  
