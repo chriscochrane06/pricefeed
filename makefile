@@ -17,6 +17,7 @@ TEST_SRCS   ?= test/test_main.cpp \
 			   test/test_Cli.cpp \
 			   test/test_PriceFeedProcessor.cpp \
 			   test/test_PriceFeedScanner.cpp \
+			   test/test_QuoteCacheUpdates.cpp \
                $(SHARED_SRCS)
 BUILD_DIR   ?= build
 

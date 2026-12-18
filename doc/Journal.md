@@ -15,5 +15,9 @@ Sketched out a task list to get the core requirements done - see Tasks.md.
 Used Gemini to generate the basic loggr and Cli-handling classes - See gemini/Logging and CLI Design.pdf.
 Used Gemini to generate the code for the feed processor (recognising, connecting to and parsing feed files) with a stub class for the quote cache. This was done in two distinct steps so I could keep control of what was being done and perform tests/validate code.
 See gemini/Feed setup 1 and 2 Implementation.pdf.
+Used Gemini to design and implement the code for the internal quote cache, including handling concurrency, organising data. Added unit tests for updating and querying the cache generally, but not covering concurrency tests yet.
 
-[time spent ~4 hours]
+Need to generate a nice set of data feed files, containing some decent volume.
+
+[time spent ~5 hours]
+ 

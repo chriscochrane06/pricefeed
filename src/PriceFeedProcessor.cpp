@@ -210,6 +210,7 @@ void PriceFeedProcessor::waitWhilePausedOrShutdown(SteadyClock::time_point& mono
     wallAnchor += (SystemClock::now() - pauseStartedWall);
 }
 
+// entry point for a worker thread
 void PriceFeedProcessor::operator()() {
     if (!feed_ || !feed_->isOpen()) {
         Logger::instance().log("WARN: PriceFeedProcessor invoked with closed or null feed");
@@ -276,7 +277,9 @@ void PriceFeedProcessor::operator()() {
         quote.bid = parsedOpt->bid;
         quote.offer = parsedOpt->offer;
 
-        cache_.update(sourceId, quote);
+        if (!cache_.update(sourceId, quote)) {
+            Logger::instance().log("WARN: Failed to update cache for source '" + sourceId + "', symbol '" + quote.symbol + "'");
+        }
     }
 
     if (shutdown_.load(std::memory_order_acquire)) {

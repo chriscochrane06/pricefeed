@@ -56,7 +56,7 @@ int Cli::run(std::istream& in, std::ostream& out) {
     std::string line;
 
     while (true) {
-        out << '> ' << std::flush;
+        out << "> " << std::flush;
 
         if (!std::getline(in, line)) {
             // EOF (e.g., Ctrl+D) behaves identically to `quit`.
@@ -205,7 +205,27 @@ Cli::Action Cli::handle_query(const std::string& rest, std::ostream& out) const 
         return Action::Continue;
     }
 
-    out << "Not yet implemented\n";
+    auto queryRes = cache_.query(symbol);
+    if (!queryRes.best_bid.has_value() && !queryRes.best_offer.has_value()) {
+        out << "No quotes found for symbol '" << symbol << "'\n";
+        return Action::Continue;
+    } else {
+        out << "  Best bid: ";
+        if (queryRes.best_bid.has_value()) {
+            out << queryRes.best_bid->quote.bid << " from " << queryRes.best_bid->sourceId << " received "<< queryRes.best_bid->quote.timestamp;
+        } else {
+            out << "N/A";
+        }
+        out << "\n";
+        out << "  Best offer: ";
+        if (queryRes.best_offer.has_value()) {
+            out << queryRes.best_offer->quote.offer << " from " << queryRes.best_offer->sourceId << " received "<< queryRes.best_offer->quote.timestamp;
+        } else {
+            out << "N/A";
+        }
+        out << "\n";
+    }
+    
     return Action::Continue;
 }
 
